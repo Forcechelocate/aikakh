@@ -1,0 +1,146 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+# ============================================
+# Python
+# ============================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+.eggs/
+*.egg-info/
+*.egg
+pip-wheel-metadata/
+.env
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+.python-version
+
+# ============================================
+# Jupyter
+# ============================================
+.ipynb_checkpoints/
+
+# ============================================
+# VSCode / IDE
+# ============================================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ============================================
+# Logs
+# ============================================
+*.log
+logs/
+*.out
+
+# ============================================
+# Environment / Secrets
+# ============================================
+.env
+.env.*
+KEY.txt
+Configs/KEY.txt
+Configs/KEY_O.txt
+Configs/KEY_*.txt
+Pass.txt
+Configs/Pass.txt
+Configs/*.secret
+Configs/*.env
+Configs/env.txt
+
+# Broader defensive patterns — catch any future credential file by shape,
+# not just the specific filenames above (this repo may be pushed to GitHub).
+*credentials*
+*_secrets*
+secrets.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+*.ppk
+
+# ============================================
+# Data & Forecast Outputs
+# ============================================
+Forecasts/
+Plots/
+Optimize/
+Backtests/
+Results/
+Output/
+model_checkpoints/
+checkpoints/
+.data_cache/
+Configs/best_params.json
+*.h5
+*.keras
+*.ckpt
+*.pb
+
+# TensorBoard
+logs/
+events.out.tfevents.*
+
+# ============================================
+# CSV / Generated Results (keep raw configs)
+# ============================================
+*.csv
+!Configs/*.csv
+!strategies_config.json
+!forecast_models_config.json
+
+# ============================================
+# Pickle / Model Artifacts
+# ============================================
+*.pkl
+*.joblib
+*.sav
+
+# ============================================
+# Optuna / Tuning artifacts
+# ============================================
+optuna_study.db
+*.sqlite
+*.sqlite3
+mango_results/
+
+# ============================================
+# System
+# ============================================
+.DS_Store
+Thumbs.db
+
+# ============================================
+# Temporary
+# ============================================
+*.tmp
+*.bak
+*.old
+
+# ============================================
+# Dev logs (session notes, roadmap, retrain history)
+# ============================================
+Dev_Log/
+
+# ============================================
+# Runtime state (generated during live trading)
+# ============================================
+trader_state.json
+trade_report.txt
+
+# ============================================
+# Telegram credentials (never commit)
+# ============================================
+Configs/telegram_config.txt
+telegram_config.txt

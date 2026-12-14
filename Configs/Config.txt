@@ -1,0 +1,186 @@
+# 📡 Signals → https://194-242-56-10.sslip.io/m/gh
+########################################
+############ Broker Selection ##########
+########################################
+# ONE config file for every broker — set `broker` to switch exchange.
+#   Binance                                            -> live/paper trading + backtesting
+#   OKX / Bybit / MEXC / KuCoin (futures)               -> backtesting / strategy selection only
+#   Kraken / Coinbase (spot-only, no futures here)      -> backtesting / strategy selection only
+# Live/paper trading on non-Binance brokers is not implemented yet
+# (see Dev_Log/roadmap.md Phase 7.2) — Perform_Trading=True raises a clear
+# error unless broker=Binance.
+broker=Binance
+# market_type is only relevant for non-Binance brokers: "future" (default) or
+# "spot". Kraken and Coinbase MUST use market_type=spot — futures raises.
+market_type=future
+
+########################################
+############      Main       ###########
+########################################
+symbol=BTCUSDT
+bar_length=5m
+leverage=2
+# strategy is auto-overridden by Optimize/strategy_selection.json at startup.
+# Only used if no saved optimization result exists.
+strategy=RSI_Bollinger
+tc=-0.0005
+test_days=45
+metric=Sharpe
+
+########################################
+############ Optimization ##############
+########################################
+opt_metric=Robust
+opt_n_splits=4
+# CV folds for Strategy Selector only (fewer = faster ranking). BackTest always uses opt_n_splits.
+selector_n_splits=2
+opt_min_trades=15
+opt_min_win_rate=0.40
+opt_max_drawdown=-0.50
+opt_warmup_bars=150
+opt_max_workers=None
+opt_min_valid_folds=1
+opt_win_rate_floor=0.20
+# Minimum bars in a fold for it to be evaluated (avoids tiny folds on short datasets)
+opt_min_data_bars=200
+# Soft-penalty multipliers (scale how hard the optimizer penalises violations)
+opt_win_rate_penalty_mult=2.0
+opt_drawdown_penalty_mult=1.0
+opt_sharpe_penalty_mult=0.5
+# Global risk parameter search ranges for all strategies [start,stop,step]
+opt_sl_range=0.02,0.04,0.01
+opt_tp_range=0.05,0.20,0.05
+# Fraction of data reserved as locked holdout (optimizer never sees it)
+holdout_frac=0.30
+# Per-trade slippage cost in basis points (1 bps = 0.0001)
+slippage_bps=1.0
+# Binance USDT-M funding rate per 8-hour settlement (default 0.01%)
+funding_rate_per8h=0.0001
+
+########################################
+############ Regime Filter #############
+########################################
+# Volatility regime filter: suppress entries when recent vol > multiplier x baseline.
+# Set vol_regime_window=0 to disable (default).
+vol_regime_window=0
+vol_regime_multiplier=2.0
+
+########################################
+#############      AI       ############
+########################################
+ForecastModelName=LSTM
+FutureForecastSteps=10
+
+########################################
+############     Control     ###########
+########################################
+#
+# ── MODE A: Re-optimize (run weekly or when bot degrades) ──────────────────
+#   Selector picks best strategy (2 folds, fast), then BackTest refines it
+#   (4 folds, precise). Results saved to Optimize/*.json automatically.
+#
+#   Perform_StrategySelection=True
+#   Perform_BackTesting=True
+#   Perform_Trading=False
+#
+# ── MODE B: Live Trading (run after MODE A completes) ──────────────────────
+#   Loads winner + params from Optimize/strategy_selection.json automatically.
+#   No manual strategy selection needed.
+#
+#   Perform_StrategySelection=False
+#   Perform_BackTesting=False
+#   Perform_Trading=True
+#
+# ── CURRENT MODE: Trading ──────────────────────────────────────────────────
+Optimize_All=False
+Unsupervised_Learning=False
+Perform_StrategySelection=False
+# Comma-separated list of strategies to test. Leave empty to use built-in defaults for bar_length.
+selection_strategies=
+Perform_BackTesting=False
+Perform_MLBackTesting=False
+Perform_MLFutureTesting=False
+Perform_Conv1DBackTesting=False
+Print_Data=True
+Perform_Forecasting=False
+Perform_Tuner=False
+Perform_Trading=True
+
+########################################
+############   Live Trading Gate #######
+########################################
+# Both this AND BINANCE_LIVE_TRADING=true in .env must be set to go live.
+# Leave False to always use testnet.
+allow_live_trading=False
+
+########################################
+############   Risk Management #########
+########################################
+# Fraction of account balance risked per trade (1% default).
+# units = (balance × risk_per_trade) / (price × stop_loss_pct)
+# Set to 0 to use fixed trade_value instead.
+risk_per_trade=0.01
+# Pause trading for the day when daily P&L drops below this % of start balance.
+# Set to 0 to disable.
+max_daily_loss_pct=0.03
+# Halt trading permanently when cumulative drawdown exceeds this % of start balance.
+# Requires manual restart. Set to 0 to disable.
+max_total_drawdown=0.15
+
+########################################
+############ Conv1D ML Filter ##########
+########################################
+# off    = Conv1D disabled — pure rule-based (default, zero overhead)
+# filter = rule-based AND Conv1D must agree before entry
+# pure   = Conv1D signal only, rule-based strategy params ignored
+conv1d_mode=off
+# Minimum softmax probability for a signal to be acted on (0.55 = 55% confident)
+conv1d_confidence_threshold=0.55
+# Number of historical bars fed into Conv1D on each prediction (must match training)
+conv1d_time_step=60
+# Training: minimum next-bar log-return to count as UP or DOWN (else FLAT)
+conv1d_direction_threshold=0.001
+# Training: number of epochs (EarlyStopping will exit sooner if val_loss stops improving)
+conv1d_epochs=20
+
+########################################
+########## Adaptive Re-Selection #######
+########################################
+# How often (hours) the background selector auto-runs to adapt to regime changes.
+# Set to 0 to disable the time-based schedule (degradation-triggered still works).
+adaptive_reselect_hours=12
+
+########################################
+############ Performance Monitor #######
+########################################
+# Every N trades: evaluate rolling win rate and Sharpe, send Telegram status ping.
+# After 2×N trades: halt the bot if win rate < min_win_rate OR rolling Sharpe < 0.
+perf_monitor_trades=10
+perf_monitor_min_win_rate=0.40
+# Warn via Telegram if no trade fires for N consecutive complete bars.
+# At 5m: 100 bars = ~8 hours.
+perf_monitor_no_trade_bars=100
+
+########################################
+############   Trading Config  #########
+########################################
+history_days=2
+trade_hours=24
+minimum_future_trade_value=100
+trade_value=1000.0
+max_trades=100
+position=0
+# stop_loss_pct aligned with RSI_Bollinger optimizer result (found 0.03 as best).
+stop_loss_pct=0.02
+Total_stop_loss=50
+Total_Take_Profit=100
+Position_Long=True
+Position_Neutral=True
+Position_Short=True
+
+########################################
+## Recommendation ##
+## For Real-Time Trading:
+## Load 1-2 weeks of data for the 15-minute timeframe or 1-3 days of data for the 5-minute timeframe.
+## For Backtesting:
+## Load 3-6 months of data for the 15-minute timeframe or 1-3 months of data for the 5-minute timeframe.
